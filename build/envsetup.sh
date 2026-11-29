@@ -55,6 +55,7 @@ function atforge()
 {
     breakfast $*
     if [ $? -eq 0 ]; then
+        make installclean
         mka atiga
     else
         echo "No such item in brunch menu. Try 'breakfast'"
