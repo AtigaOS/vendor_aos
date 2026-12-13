@@ -21,4 +21,25 @@ CUSTOM_TARGET_PACKAGE := $(PRODUCT_OUT)/aos-$(CUSTOM_VERSION)-$(CUSTOM_BUILD)-$(
 atiga: $(INTERNAL_OTA_PACKAGE_TARGET)
 	$(hide) mv $(INTERNAL_OTA_PACKAGE_TARGET) $(CUSTOM_TARGET_PACKAGE)
 	$(hide) $(MD5SUM) $(CUSTOM_TARGET_PACKAGE) | sed "s|$(PRODUCT_OUT)/||" > $(CUSTOM_TARGET_PACKAGE).md5sum
-	@echo "Package Complete: $(CUSTOM_TARGET_PACKAGE)" >&2
+	@echo "Package Complete: $(CUSTOM_TARGET_PACKAGE)"
+	@echo ""
+	@echo -e "----------------------------------------------------------------------------------"
+	@echo -e ""
+	@echo -e "                      ▄▄▄     ▄▄▄█████▓ ██▓  ▄████  ▄▄▄                           "
+	@echo -e "                     ▒████▄   ▓  ██▒ ▓▒▓██▒ ██▒ ▀█▒▒████▄                         "
+	@echo -e "                     ▒██  ▀█▄ ▒ ▓██░ ▒░▒██▒▒██░▄▄▄░▒██  ▀█▄                       "
+	@echo -e "                     ░██▄▄▄▄██░ ▓██▓ ░ ░██░░▓█  ██▓░██▄▄▄▄██                      "
+	@echo -e "                      ▓█   ▓██▒ ▒██▒ ░ ░██░░▒▓███▀▒ ▓█   ▓██▒                     "
+	@echo -e "                      ▒▒   ▓▒█░ ▒ ░░   ░▓   ░▒   ▒  ▒▒   ▓▒█░                     "
+	@echo -e "                      ▒   ▒▒ ░   ░     ▒ ░  ░   ░   ▒   ▒▒ ░                      "
+	@echo -e "                       ░   ▒    ░       ▒ ░░ ░   ░   ░   ▒                        "
+	@echo -e "                           ░  ░         ░        ░       ░  ░                     "
+	@echo -e ""
+	@echo -e "----------------------------------------------------------------------------------"
+	@echo -e "                              Your AtigaOS is ready!                              "
+	@echo -e ""
+	@echo -e "Package : $(CUSTOM_TARGET_PACKAGE)"
+	@echo -e "MD5     : `cat $(CUSTOM_TARGET_PACKAGE).md5sum | cut -d ' ' -f 1`"
+	@echo -e "Size    : `du -h $(CUSTOM_TARGET_PACKAGE) | cut -f 1`"
+	@echo -e "----------------------------------------------------------------------------------"
+	@echo -e "" >&2
