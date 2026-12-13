@@ -869,3 +869,12 @@ function fixup_common_out_dir() {
         mkdir -p ${common_out_dir}
     fi
 }
+
+# The in-tree mke2fs (e2fsprogs 1.44.4) reads the host's /etc/mke2fs.conf by
+# default. Hosts with e2fsprogs >= 1.47 list the "orphan_file" feature there,
+# which the older parser cannot handle, making apexer fail with
+# "Invalid filesystem option set: ...,orphan_file". Point mke2fs at our own
+# config so image creation does not depend on the host's e2fsprogs version.
+if [ -n "$ANDROID_BUILD_TOP" ]; then
+    export MKE2FS_CONFIG="$ANDROID_BUILD_TOP/vendor/aos/build/tools/mke2fs.conf"
+fi
