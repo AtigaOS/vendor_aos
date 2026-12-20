@@ -1,4 +1,4 @@
-# Inherit common PixelExperience stuff
-$(call inherit-product, vendor/aosp/config/common.mk)
+# Inherit common AtigaOS stuff
+$(call inherit-product, vendor/aos/config/common.mk)
 
 PRODUCT_SIZE := full
