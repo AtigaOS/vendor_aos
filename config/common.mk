@@ -159,9 +159,6 @@ include vendor/aos/config/aos_version.mk
 # AtigaOS Packages
 include vendor/aos/config/aos_packages.mk
 
-# AtigaOS Verified
-include vendor/aos/config/aos_verified.mk
-
 # Signing Keys
 -include vendor/aos-priv/keys/keys.mk
 
