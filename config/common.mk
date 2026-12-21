@@ -119,11 +119,6 @@ DEVICE_PACKAGE_OVERLAYS += vendor/aos/overlay/common
 PRODUCT_PACKAGES += \
     TouchGestures
 
-# PixelSetupWizard overlay
-PRODUCT_PACKAGES += \
-    PixelSetupWizardOverlay \
-    PixelSetupWizardAodOverlay
-
 # Dex preopt
 PRODUCT_DEXPREOPT_SPEED_APPS += \
     SystemUI
