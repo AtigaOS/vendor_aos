@@ -1,6 +1,7 @@
 # AtigaOS Packages
 PRODUCT_PACKAGES += \
-    ArborQuickStep
+    ArborQuickStep \
+    AtigaSetupWizard
 
 PRODUCT_DEXPREOPT_SPEED_APPS += \
     ArborQuickStep
