@@ -1,6 +1,7 @@
 # AtigaOS Packages
 PRODUCT_PACKAGES += \
     ArborQuickStep \
+    Contacts \
     Dialer \
     LatinIME \
     ThemePicker \
