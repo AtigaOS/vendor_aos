@@ -2,6 +2,7 @@
 PRODUCT_PACKAGES += \
     ArborQuickStep \
     Contacts \
+    DeskClock \
     Dialer \
     LatinIME \
     ThemePicker \
