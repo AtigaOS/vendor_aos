@@ -1,6 +1,7 @@
 # AtigaOS Packages
 PRODUCT_PACKAGES += \
     ArborQuickStep \
+    Dialer \
     LatinIME
 
 # Include AtigaOS LatinIME dictionaries
