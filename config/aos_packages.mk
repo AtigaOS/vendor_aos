@@ -2,7 +2,8 @@
 PRODUCT_PACKAGES += \
     ArborQuickStep \
     Dialer \
-    LatinIME
+    LatinIME \
+    messaging
 
 # Include AtigaOS LatinIME dictionaries
 PRODUCT_PACKAGE_OVERLAYS += vendor/aps/overlay/dictionaries
