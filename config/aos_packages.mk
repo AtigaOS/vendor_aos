@@ -3,6 +3,7 @@ PRODUCT_PACKAGES += \
     ArborQuickStep \
     Dialer \
     LatinIME \
+    ThemePicker \
     messaging
 
 # Include AtigaOS LatinIME dictionaries
