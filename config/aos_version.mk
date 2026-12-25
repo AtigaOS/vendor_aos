@@ -3,7 +3,7 @@ CUSTOM_BUILD_TYPE ?= EXPERIMENTAL
 
 CUSTOM_PLATFORM_VERSION := 10.0
 CUSTOM_VERSION_PROP := Quercia
-CUSTOM_VERSION_RELEASE := 1
+CUSTOM_VERSION_RELEASE := 2
 
 CUSTOM_VERSION_APPEND_TIME_OF_DAY := true
 ifdef IS_RELEASE
@@ -17,7 +17,7 @@ else
 endif
 
 ifeq ($(CUSTOM_VERSION_APPEND_TIME_OF_DAY),true)
-    CUSTOM_BUILD_DATE := $(shell date +%Y%m%d_%H%M%S)
+    CUSTOM_BUILD_DATE := $(shell date +%Y%m%d.%H%M)
 else
     CUSTOM_BUILD_DATE := $(shell date +%Y%m%d)
 endif
