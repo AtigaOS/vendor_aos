@@ -1,5 +1,6 @@
 # AtigaOS Packages
 PRODUCT_PACKAGES += \
+    AccessibilityMenu \
     ArborQuickStep \
     Contacts \
     DeskClock \
