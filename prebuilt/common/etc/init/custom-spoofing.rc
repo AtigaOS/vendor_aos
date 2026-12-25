@@ -1,0 +1,2 @@
+on post-fs-data
+    mkdir /data/spoofing 0771 system system
