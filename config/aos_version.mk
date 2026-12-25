@@ -11,7 +11,7 @@ ifdef IS_RELEASE
 endif
 
 ifeq ($(CUSTOM_VERSION_APPEND_TIME_OF_DAY),true)
-    CUSTOM_BUILD_DATE_UTC := $(shell date -u +%Y%m%d_%H%M%S)
+    CUSTOM_BUILD_DATE_UTC := $(shell date -u +%Y%m%d.%H%M)
 else
     CUSTOM_BUILD_DATE_UTC := $(shell date -u +%Y%m%d)
 endif
