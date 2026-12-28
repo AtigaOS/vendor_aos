@@ -17,9 +17,7 @@
 
 from __future__ import print_function
 
-import base64
 import json
-import netrc
 import os
 import sys
 
@@ -42,13 +40,12 @@ except ImportError:
 
 DEBUG = False
 
-custom_local_manifest = ".repo/local_manifests/pixel.xml"
-custom_default_revision =  os.getenv('ROOMSERVICE_DEFAULT_BRANCH', 'ten')
-custom_dependencies = "aosp.dependencies"
-org_manifest = "pixel-devices"  # leave empty if org is provided in manifest
-org_display = "AtigaOS-Devices"  # needed for displaying
-
-github_auth = None
+custom_local_manifest = ".repo/local_manifests/aos.xml"
+custom_default_revision =  os.getenv('ROOMSERVICE_DEFAULT_BRANCH', 'quercia')
+custom_dependencies = "aos.dependencies"
+gitlab_url = "https://gitlab.com"
+org_manifest = "gitlab"  # remote name in manifest
+org_display = "AtigaOS-Devices"  # GitLab group for device repositories
 
 
 local_manifests = '.repo/local_manifests'
@@ -59,23 +56,6 @@ if not os.path.exists(local_manifests):
 def debug(*args, **kwargs):
     if DEBUG:
         print(*args, **kwargs)
-
-
-def add_auth(g_req):
-    global github_auth
-    if github_auth is None:
-        try:
-            auth = netrc.netrc().authenticators("api.github.com")
-        except (netrc.NetrcParseError, IOError):
-            auth = None
-        if auth:
-            github_auth = base64.b64encode(
-                ('%s:%s' % (auth[0], auth[2])).encode()
-            )
-        else:
-            github_auth = ""
-    if github_auth:
-        g_req.add_header("Authorization", "Basic %s" % github_auth)
 
 
 def indent(elem, level=0):
@@ -124,6 +104,9 @@ def add_to_manifest(repos, fallback_branch=None):
 
     for repo in repos:
         repo_name = repo['repository']
+        if (repo_name.startswith("device/") and
+                not repo_name.startswith(org_display + "/")):
+            repo_name = "%s/%s" % (org_display, repo_name)
         repo_path = repo['target_path']
         if 'branch' in repo:
             repo_branch=repo['branch']
@@ -131,10 +114,8 @@ def add_to_manifest(repos, fallback_branch=None):
             repo_branch=custom_default_revision
         if 'remote' in repo:
             repo_remote=repo['remote']
-        elif "/" not in repo_name:
+        else:
             repo_remote=org_manifest
-        elif "/" in repo_name:
-            repo_remote="github"
 
         if is_in_manifest(repo_path):
             print('already exists: %s' % repo_path)
@@ -218,28 +199,23 @@ def fetch_dependencies(repo_path, fallback_branch=None):
         fetch_dependencies(deprepo)
 
 
-def has_branch(branches, revision):
-    return revision in (branch['name'] for branch in branches)
-
-
 def detect_revision(repo):
     """
-    returns None if using the default revision, else return
-    the branch name if using a different revision
+    returns the branch name if it exists on GitLab, else exit
     """
     print("Checking branch info")
-    githubreq = urllib.request.Request(
-        repo['branches_url'].replace('{/branch}', ''))
-    add_auth(githubreq)
-    result = json.loads(urllib.request.urlopen(githubreq).read().decode())
+    branch_url = "%s/api/v4/projects/%s/repository/branches/%s" % (
+        gitlab_url, repo['id'],
+        urllib.parse.quote(custom_default_revision, safe=''))
+    branchreq = urllib.request.Request(branch_url)
+    try:
+        urllib.request.urlopen(branchreq).read()
+    except urllib.error.URLError:
+        print("Branch %s not found" % custom_default_revision)
+        sys.exit()
 
     print("Calculated revision: %s" % custom_default_revision)
-
-    if has_branch(result, custom_default_revision):
-        return custom_default_revision
-
-    print("Branch %s not found" % custom_default_revision)
-    sys.exit()
+    return custom_default_revision
 
 
 def main():
@@ -265,36 +241,42 @@ def main():
         sys.exit()
 
     print("Device {0} not found. Attempting to retrieve device repository from "
-          "{1} Github (http://github.com/{1}).".format(device, org_display))
+          "{1} GitLab ({2}/{1}).".format(device, org_display, gitlab_url))
 
-    githubreq = urllib.request.Request(
-        "https://api.github.com/search/repositories?"
-        "q={0}+user:{1}+in:name+fork:true".format(device, org_display))
-    add_auth(githubreq)
+    search_url = (
+        "%s/api/v4/groups/%s/projects?search=%s&per_page=100&include_subgroups=true"
+        % (gitlab_url, urllib.parse.quote(org_display, safe=''),
+           urllib.parse.quote(device, safe='')))
+    gitlabreq = urllib.request.Request(search_url)
 
     repositories = []
 
     try:
-        result = json.loads(urllib.request.urlopen(githubreq).read().decode())
+        result = json.loads(urllib.request.urlopen(gitlabreq).read().decode())
     except urllib.error.URLError:
-        print("Failed to search GitHub")
+        print("Failed to search GitLab")
         sys.exit()
     except ValueError:
-        print("Failed to parse return data from GitHub")
+        print("Failed to parse return data from GitLab")
         sys.exit()
-    for res in result.get('items', []):
+    for res in result:
         repositories.append(res)
 
     for repository in repositories:
-        repo_name = repository['name']
+        path_with_namespace = repository['path_with_namespace']
+        parts = path_with_namespace.strip('/').split('/')
 
-        if not (repo_name.startswith("device_") and
-                repo_name.endswith("_" + device)):
+        if not (len(parts) >= 4 and parts[-3] == "device" and
+                parts[-1] == device):
             continue
-        print("Found repository: %s" % repository['name'])
+        print("Found repository: %s" % path_with_namespace)
+
+        repo_name = path_with_namespace
+        if not repo_name.startswith(org_display + "/"):
+            repo_name = "%s/%s" % (org_display, repo_name.lstrip('/'))
 
         fallback_branch = detect_revision(repository)
-        manufacturer = repo_name[7:-(len(device)+1)]
+        manufacturer = parts[-2]
         repo_path = "device/%s/%s" % (manufacturer, device)
         adding = [{'repository': repo_name, 'target_path': repo_path}]
 
@@ -308,7 +290,7 @@ def main():
         print("Done")
         sys.exit()
 
-    print("Repository for %s not found in the %s Github repository list."
+    print("Repository for %s not found in the %s GitLab group."
           % (device, org_display))
     print("If this is in error, you may need to manually add it to your "
           "%s" % custom_local_manifest)
