@@ -104,9 +104,6 @@ def add_to_manifest(repos, fallback_branch=None):
 
     for repo in repos:
         repo_name = repo['repository']
-        if (repo_name.startswith("device/") and
-                not repo_name.startswith(org_display + "/")):
-            repo_name = "%s/%s" % (org_display, repo_name)
         repo_path = repo['target_path']
         if 'branch' in repo:
             repo_branch=repo['branch']
@@ -116,6 +113,9 @@ def add_to_manifest(repos, fallback_branch=None):
             repo_remote=repo['remote']
         else:
             repo_remote=org_manifest
+        if (repo_remote == org_manifest and
+                not repo_name.startswith(org_display + "/")):
+            repo_name = "%s/%s" % (org_display, repo_name)
 
         if is_in_manifest(repo_path):
             print('already exists: %s' % repo_path)
