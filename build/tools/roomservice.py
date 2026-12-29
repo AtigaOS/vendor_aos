@@ -158,6 +158,16 @@ def add_to_manifest(repos, fallback_branch=None):
 _fetch_dep_cache = []
 
 
+def find_dependencies_file(repo_path):
+    device = os.path.basename(repo_path.rstrip('/'))
+    product_mk = 'aos_%s.mk' % device
+    for root, dirs, files in os.walk('vendor'):
+        dirs[:] = [d for d in dirs if d != '.git']
+        if product_mk in files:
+            return os.path.join(root, custom_dependencies)
+    return os.path.join(repo_path, custom_dependencies)
+
+
 def fetch_dependencies(repo_path, fallback_branch=None):
     global _fetch_dep_cache
     if repo_path in _fetch_dep_cache:
@@ -166,7 +176,7 @@ def fetch_dependencies(repo_path, fallback_branch=None):
 
     print('Looking for dependencies')
 
-    dep_p = '/'.join((repo_path, custom_dependencies))
+    dep_p = find_dependencies_file(repo_path)
     if os.path.exists(dep_p):
         with open(dep_p) as dep_f:
             dependencies = json.load(dep_f)
