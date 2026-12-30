@@ -19,6 +19,7 @@ from __future__ import print_function
 
 import json
 import os
+import re
 import sys
 
 from xml.etree import ElementTree
@@ -158,13 +159,37 @@ def add_to_manifest(repos, fallback_branch=None):
 _fetch_dep_cache = []
 
 
-def find_dependencies_file(repo_path):
-    device = os.path.basename(repo_path.rstrip('/'))
+def find_product_dir(device):
     product_mk = 'aos_%s.mk' % device
     for root, dirs, files in os.walk('vendor'):
         dirs[:] = [d for d in dirs if d != '.git']
         if product_mk in files:
-            return os.path.join(root, custom_dependencies)
+            return root
+    return None
+
+
+def get_device_path_from_product(device):
+    product_dir = find_product_dir(device)
+    if not product_dir:
+        return None
+    product_mk = os.path.join(product_dir, 'aos_%s.mk' % device)
+    manufacturer = None
+    with open(product_mk) as f:
+        for line in f:
+            m = re.match(r'\s*PRODUCT_MANUFACTURER\s*[:+?]?=\s*(\S+)', line)
+            if m:
+                manufacturer = m.group(1).lower()
+                break
+    if not manufacturer:
+        return None
+    return "device/%s/%s" % (manufacturer, device)
+
+
+def find_dependencies_file(repo_path):
+    device = os.path.basename(repo_path.rstrip('/'))
+    product_dir = find_product_dir(device)
+    if product_dir:
+        return os.path.join(product_dir, custom_dependencies)
     return os.path.join(repo_path, custom_dependencies)
 
 
@@ -242,12 +267,26 @@ def main():
     device = product[product.find("_") + 1:] or product
 
     if depsonly:
-        repo_path = get_from_manifest(device)
+        repo_path = get_from_manifest(device) or get_device_path_from_product(device)
         if repo_path:
             fetch_dependencies(repo_path)
         else:
             print("Trying dependencies-only mode on a "
                   "non-existing device tree?")
+        sys.exit()
+
+    repo_path = get_from_manifest(device) or get_device_path_from_product(device)
+    if repo_path:
+        print("Using device repository path: %s" % repo_path)
+        adding = [{'repository': repo_path, 'target_path': repo_path}]
+        add_to_manifest(adding, custom_default_revision)
+
+        print("Syncing repository to retrieve project.")
+        os.system('repo sync -c --no-clone-bundle --no-tags --optimized-fetch --prune --force-sync %s' % repo_path)
+        print("Repository synced!")
+
+        fetch_dependencies(repo_path, custom_default_revision)
+        print("Done")
         sys.exit()
 
     print("Device {0} not found. Attempting to retrieve device repository from "
